@@ -20,13 +20,13 @@ export function trackEvent(eventName: string, params: Record<string, unknown> = 
   console.log(`[Analytics] Event: "${eventName}"`, params);
 
   // Google Analytics 4
-  if (typeof window !== "undefined" && typeof (window as any).gtag === "function") {
-    (window as any).gtag("event", eventName, params);
+  if (typeof window !== "undefined" && typeof (window as unknown as Record<string, unknown>).gtag === "function") {
+    ((window as unknown as Record<string, unknown>).gtag as (...args: unknown[]) => void)("event", eventName, params);
   }
 
   // Meta Pixel
-  if (typeof window !== "undefined" && typeof (window as any).fbq === "function") {
-    (window as any).fbq("trackCustom", eventName, params);
+  if (typeof window !== "undefined" && typeof (window as unknown as Record<string, unknown>).fbq === "function") {
+    ((window as unknown as Record<string, unknown>).fbq as (...args: unknown[]) => void)("trackCustom", eventName, params);
   }
 }
 
