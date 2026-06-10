@@ -34,13 +34,15 @@ export function trackEvent(eventName: string, params: Record<string, unknown> = 
  * Generate a WhatsApp click-to-chat URL with a pre-filled message.
  */
 export function getWhatsAppUrl(
-  type: "direct_cta" | "booking_confirmation" | "generic",
+  type: "direct_cta" | "booking_confirmation" | "payment_confirmation" | "generic",
   details: {
     packageKey?: string;
     name?: string;
     email?: string;
     date?: string;
     time?: string;
+    transactionId?: string;
+    amount?: string;
   } = {}
 ): string {
   let text = "";
@@ -60,6 +62,18 @@ export function getWhatsAppUrl(
       `• Paket: ${pkgName}\n` +
       `• Jadwal: ${details.date || "-"}, Jam ${details.time || "-"}\n\n` +
       `Mohon infokan langkah selanjutnya. Terima kasih!`;
+  } else if (type === "payment_confirmation") {
+    const pkgName = PACKAGE_NAMES[details.packageKey || "copilot"] || "Co-Pilot Deep Clean (Guided)";
+    text =
+      `Halo RapihDigital!\n\n` +
+      `Saya telah menyelesaikan pembayaran QRIS untuk layanan digital organizing:\n\n` +
+      `• Nama: ${details.name || "-"}\n` +
+      `• Email: ${details.email || "-"}\n` +
+      `• Paket: ${pkgName}\n` +
+      `• Nominal: ${details.amount || "-"}\n` +
+      `• ID Transaksi: ${details.transactionId || "-"}\n` +
+      `• Jadwal Sesi: ${details.date || "-"}, Jam ${details.time || "-"}\n\n` +
+      `Mohon konfirmasi penerimaan pembayaran. Terima kasih!`;
   } else {
     text = "Halo RapihDigital, saya ingin bertanya tentang layanan digital organizing.";
   }
