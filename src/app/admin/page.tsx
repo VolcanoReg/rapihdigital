@@ -9,7 +9,7 @@ export default function AdminDashboard() {
           Dashboard Overview
         </h1>
         <p className="text-gray-500 dark:text-gray-400 mt-1">
-          Welcome back! Here's what's happening with your platform today.
+          Welcome back! Here&apos;s what&apos;s happening with your platform today.
         </p>
       </div>
 
