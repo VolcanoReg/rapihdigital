@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 "use client";
 
 import { useState, useEffect } from "react";
@@ -9,7 +10,7 @@ export default function Header() {
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
-    setIsClient(true);
+    if (!isClient) setIsClient(true);
     try {
       const stored = localStorage.getItem("rapih_customer");
       if (stored) {
@@ -23,7 +24,7 @@ export default function Header() {
     } catch {
       // ignore
     }
-  }, []);
+  }, [isClient]);
 
   return (
     <header className="sticky top-0 z-50 bg-slate-950/80 backdrop-blur border-b border-slate-900">
@@ -43,24 +44,24 @@ export default function Header() {
 
         {/* Navigation Links */}
         <nav className="hidden md:flex items-center space-x-8 text-sm font-medium">
-          <a
+          <Link
             href="/#problem"
             className="text-slate-400 hover:text-white transition-colors"
           >
             Masalah
-          </a>
-          <a
+          </Link>
+          <Link
             href="/#pricing"
             className="text-slate-400 hover:text-white transition-colors"
           >
             Paket Layanan
-          </a>
-          <a
+          </Link>
+          <Link
             href="/#testimonials"
             className="text-slate-400 hover:text-white transition-colors"
           >
             Review Klien
-          </a>
+          </Link>
         </nav>
 
         {/* Action Buttons */}

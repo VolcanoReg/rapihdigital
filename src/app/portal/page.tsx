@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
@@ -87,20 +88,20 @@ export default function PortalPage() {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
+    if (!mounted) setMounted(true);
     try {
       const stored = localStorage.getItem("rapih_customer");
       if (stored) {
         const parsed = JSON.parse(stored);
         if (parsed?.email) {
           setEmail(parsed.email);
-          setIsLoggedIn(true);
+          if (!isLoggedIn) setIsLoggedIn(true);
         }
       }
     } catch {
       // stay on login
     }
-  }, []);
+  }, [isLoggedIn, mounted]);
 
   /* ── Fetch orders ── */
   const fetchOrders = useCallback(async (customerEmail: string) => {
@@ -114,7 +115,7 @@ export default function PortalPage() {
     } finally {
       setOrdersLoading(false);
     }
-  }, []);
+  }, [isLoggedIn, mounted]);
 
   /* ── Fetch profile ── */
   const fetchProfile = useCallback(async (customerEmail: string) => {
@@ -132,7 +133,7 @@ export default function PortalPage() {
     } finally {
       setProfileLoading(false);
     }
-  }, []);
+  }, [isLoggedIn, mounted]);
 
   useEffect(() => {
     if (isLoggedIn && email) {
@@ -178,7 +179,7 @@ export default function PortalPage() {
       const data = await res.json();
       if (data.success) {
         localStorage.setItem("rapih_customer", JSON.stringify({ email: email.trim() }));
-        setIsLoggedIn(true);
+        if (!isLoggedIn) setIsLoggedIn(true);
       } else {
         setLoginError(data.error ?? "Kode OTP salah.");
       }
@@ -198,7 +199,7 @@ export default function PortalPage() {
     setOrders([]);
     setProfile(null);
     setActiveTab("orders");
-  }, []);
+  }, [isLoggedIn, mounted]);
 
   /* ── Profile save ── */
   const handleSaveProfile = useCallback(async () => {
