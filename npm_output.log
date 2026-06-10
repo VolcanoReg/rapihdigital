@@ -1,0 +1,11 @@
+
+> rapihdigital-temp@0.1.0 dev
+> next dev
+
+▲ Next.js 16.2.7 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.0.2:3000
+✓ Ready in 515ms
+
+ HEAD /login 200 in 3.3s (next.js: 3.1s, application-code: 264ms)
+[?25h
