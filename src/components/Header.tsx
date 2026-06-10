@@ -1,9 +1,30 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { User, Shield } from "lucide-react";
 
 export default function Header() {
+  const [customerName, setCustomerName] = useState<string | null>(null);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+    try {
+      const stored = localStorage.getItem("rapih_customer");
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (parsed?.name) {
+          setCustomerName(parsed.name);
+        } else if (parsed?.email) {
+          setCustomerName(parsed.email.split("@")[0]);
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
   return (
     <header className="sticky top-0 z-50 bg-slate-950/80 backdrop-blur border-b border-slate-900">
       <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
@@ -46,10 +67,10 @@ export default function Header() {
         <div className="flex items-center gap-3">
           <Link
             href="/portal"
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 border border-slate-800 rounded-lg text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800 transition-all"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 border border-slate-800 rounded-lg text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800 transition-all animate-fade-in"
           >
-            <User className="w-3.5 h-3.5" />
-            Portal
+            <User className="w-3.5 h-3.5 text-teal-400" />
+            {isClient && customerName ? `Halo, ${customerName}` : "Portal"}
           </Link>
           <Link
             href="/admin"
