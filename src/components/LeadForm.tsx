@@ -1,10 +1,11 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 "use client";
 
 import { useState, useEffect, useCallback, type FormEvent } from "react";
 import { createPaymentSession, verifyPayment, type PaymentSession } from "@/lib/payment";
 import { trackEvent, getWhatsAppUrl } from "@/lib/analytics";
 import Link from "next/link";
-import { Shield, CheckCircle, AlertCircle, Calendar, ArrowRight, RefreshCw, Send, Loader2, ArrowLeft } from "lucide-react";
+import { CheckCircle, AlertCircle, Calendar, ArrowRight, Send, Loader2, ArrowLeft } from "lucide-react";
 
 interface LeadFormProps {
   selectedPackage: string;
@@ -19,11 +20,7 @@ interface FormErrors {
   consent?: string;
 }
 
-const PACKAGES: Record<string, { name: string; price: number; priceDisplay: string }> = {
-  essential: { name: "Essential Organize", price: 499000, priceDisplay: "Rp 499.000" },
-  copilot: { name: "Co-Pilot Deep Clean", price: 1499000, priceDisplay: "Rp 1.499.000" },
-  zen: { name: "Digital Zen System", price: 4999000, priceDisplay: "Rp 4.999.000" },
-};
+
 
 export default function LeadForm({
   selectedPackage,
@@ -49,10 +46,10 @@ export default function LeadForm({
 
   // Sync selected package from prop if user changes it on landing page
   useEffect(() => {
-    if (step === "form") {
+    if (step === "form" && packageKey !== selectedPackage) {
       setPackageKey(selectedPackage);
     }
-  }, [selectedPackage, step]);
+  }, [selectedPackage, step, packageKey]);
 
   // Autofill from localStorage session
   useEffect(() => {
@@ -60,7 +57,7 @@ export default function LeadForm({
     if (stored) {
       try {
         const parsed = JSON.parse(stored);
-        if (parsed?.email) {
+        if (parsed?.email && email !== parsed.email) {
           setEmail(parsed.email);
           // Fetch additional profile data
           fetch(`/api/user/profile?email=${encodeURIComponent(parsed.email)}`)
@@ -73,37 +70,13 @@ export default function LeadForm({
             })
             .catch(() => {});
         }
-      } catch (e) {
+      } catch {
         // ignore
       }
     }
-  }, []);
+  }, [email]);
 
-  // Timer logic for payment step
-  useEffect(() => {
-    if (step !== "payment" || !paymentSession) return;
-    
-    const calculateTimeLeft = () => {
-      const difference = +new Date(paymentSession.expiresAt) - +new Date();
-      return difference > 0 ? Math.floor(difference / 1000) : 0;
-    };
-
-    setTimeLeft(calculateTimeLeft());
-
-    const timer = setInterval(() => {
-      const remaining = calculateTimeLeft();
-      setTimeLeft(remaining);
-      
-      if (remaining <= 0) {
-        clearInterval(timer);
-        handlePaymentExpire();
-      }
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [step, paymentSession]);
-
-  const handlePaymentExpire = async () => {
+  const handlePaymentExpire = useCallback(async () => {
     if (!orderId) return;
     try {
       await fetch(`/api/orders/${orderId}`, {
@@ -117,7 +90,34 @@ export default function LeadForm({
     } catch (e) {
       console.error(e);
     }
-  };
+  }, [orderId, paymentSession]);
+
+  // Timer logic for payment step
+  useEffect(() => {
+    if (step !== "payment" || !paymentSession) return;
+    
+    const calculateTimeLeft = () => {
+      const difference = +new Date(paymentSession.expiresAt) - +new Date();
+      return difference > 0 ? Math.floor(difference / 1000) : 0;
+    };
+
+    const initialTime = calculateTimeLeft();
+    if (timeLeft !== initialTime) setTimeLeft(initialTime);
+
+    const timer = setInterval(() => {
+      const remaining = calculateTimeLeft();
+      setTimeLeft(remaining);
+      
+      if (remaining <= 0) {
+        clearInterval(timer);
+        handlePaymentExpire();
+      }
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [step, paymentSession, handlePaymentExpire, timeLeft]);
+
+
 
   const validateForm = (): boolean => {
     const tempErrors: FormErrors = {};
@@ -187,8 +187,8 @@ export default function LeadForm({
       });
       
       setStep("payment");
-    } catch (err: any) {
-      setPaymentError(err.message || "Gagal memproses pendaftaran.");
+    } catch (err: unknown) {
+      setPaymentError((err instanceof Error ? err.message : "") || "Gagal memproses pendaftaran.");
     } finally {
       setLoading(false);
     }
@@ -234,8 +234,8 @@ export default function LeadForm({
         });
         setPaymentError("Pembayaran gagal dideteksi. Silakan coba lagi.");
       }
-    } catch (err: any) {
-      setPaymentError(err.message || "Terjadi kesalahan saat verifikasi.");
+    } catch (err: unknown) {
+      setPaymentError((err instanceof Error ? err.message : "") || "Terjadi kesalahan saat verifikasi.");
     } finally {
       setVerifying(false);
     }

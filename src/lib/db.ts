@@ -8,6 +8,8 @@
  */
 
 import { supabase } from "./supabase";
+import fs from "fs";
+import path from "path";
 
 /* ─── Types ─────────────────────────────────────────────── */
 
@@ -95,14 +97,12 @@ export function generateId(prefix: string = "ORD"): string {
 let cachedDb: Database | null = null;
 
 function getDbPath(): string {
-  const path = require("path");
   return path.join(process.cwd(), "db.json");
 }
 
 function readDbFromFile(): Database {
   if (cachedDb) return cachedDb;
   try {
-    const fs = require("fs");
     const dbPath = getDbPath();
     if (fs.existsSync(dbPath)) {
       const raw = fs.readFileSync(dbPath, "utf-8");
@@ -125,7 +125,6 @@ function readDbFromFile(): Database {
 
 function writeDbToFile(db: Database): void {
   try {
-    const fs = require("fs");
     const dbPath = getDbPath();
     fs.writeFileSync(dbPath, JSON.stringify(db, null, 2), "utf-8");
     cachedDb = db;

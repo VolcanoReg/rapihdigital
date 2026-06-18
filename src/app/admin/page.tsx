@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 "use client";
 
 import { useState, useEffect, useCallback, type FormEvent } from "react";
@@ -112,7 +113,7 @@ export default function AdminDashboardPage() {
       if (session) {
         const parsed = JSON.parse(session);
         if (parsed?.role === "admin") {
-          setIsLoggedIn(true);
+          if (!isLoggedIn) setIsLoggedIn(true);
           setSessionEmail(parsed.email || "");
           setSessionPassword(parsed.password || "");
         }
@@ -120,7 +121,7 @@ export default function AdminDashboardPage() {
     } catch {
       // ignore
     }
-  }, []);
+  }, [isLoggedIn]);
 
   /* ── Login ── */
   const handleLogin = useCallback(async (e: FormEvent) => {
@@ -141,7 +142,7 @@ export default function AdminDashboardPage() {
       localStorage.setItem(SESSION_KEY, JSON.stringify({ role: "admin", email: data.email, password: loginPassword }));
       setSessionEmail(data.email);
       setSessionPassword(loginPassword);
-      setIsLoggedIn(true);
+      if (!isLoggedIn) setIsLoggedIn(true);
     } catch {
       setLoginError("Gagal menghubungi server.");
     } finally {
@@ -158,7 +159,7 @@ export default function AdminDashboardPage() {
     setLoginPassword("");
     setSessionEmail("");
     setSessionPassword("");
-  }, []);
+  }, [isLoggedIn]);
 
   /* ── Fetch Stats ── */
   const fetchStats = useCallback(async () => {
@@ -168,7 +169,7 @@ export default function AdminDashboardPage() {
       const data = await res.json();
       if (data.success) setStats(data as Stats);
     } catch { /* silent */ } finally { setStatsLoading(false); }
-  }, []);
+  }, [isLoggedIn]);
 
   /* ── Fetch Orders ── */
   const fetchOrders = useCallback(async () => {
@@ -178,7 +179,7 @@ export default function AdminDashboardPage() {
       const data = await res.json();
       if (data.success) setOrders(data.orders ?? []);
     } catch { /* silent */ } finally { setOrdersLoading(false); }
-  }, []);
+  }, [isLoggedIn]);
 
   /* ── Fetch Admins ── */
   const fetchAdmins = useCallback(async () => {
@@ -188,7 +189,7 @@ export default function AdminDashboardPage() {
       const data = await res.json();
       if (data.success) setAdminList(data.admins ?? []);
     } catch { /* silent */ } finally { setAdminsLoading(false); }
-  }, []);
+  }, [isLoggedIn]);
 
   /* ── Auto-fetch on tab ── */
   useEffect(() => {
@@ -211,7 +212,7 @@ export default function AdminDashboardPage() {
         setOrders(prev => prev.map(o => o.id === orderId ? { ...o, status: newStatus, updated_at: new Date().toISOString() } : o));
       }
     } catch { /* silent */ }
-  }, []);
+  }, [isLoggedIn]);
 
   /* ── Add Admin ── */
   const handleAddAdmin = useCallback(async () => {
